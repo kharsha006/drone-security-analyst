@@ -1,0 +1,22 @@
+# Version ranges are UNVERIFIED together: they could not be installed in the authoring sandbox.
+# If `pip install -r requirements.txt` reports a conflict, tell the maintainer; do not hide it.
+fastapi>=0.110
+uvicorn[standard]>=0.29
+python-multipart>=0.0.9
+pydantic>=2.6,<3
+sqlalchemy>=2.0,<2.1
+opencv-python-headless>=4.9
+numpy>=1.26
+pillow>=10.2
+pyyaml>=6.0
+python-dotenv>=1.0
+ultralytics>=8.2
+torch>=2.2
+transformers>=4.40
+langchain>=0.3          # plus ONE provider package if you want an LLM, e.g. langchain-openai or langchain-anthropic
+streamlit>=1.33
+plotly>=5.20
+pandas>=2.1
+httpx>=0.27
+pytest>=8.0
+ruff>=0.4

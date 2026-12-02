@@ -1,0 +1,23 @@
+# Alert rules. Edit freely; unknown keys are rejected so typos are caught.
+night_start: "22:00"
+night_end: "06:00"
+night_classes: [person]
+night_zones: null            # null = every zone with an established location
+restricted_zones: ["Perimeter Fence"]
+restricted_classes: [person, car, truck, bus, motorcycle, bicycle]
+sensitive_zones: []          # optional zones that alert on any person entry
+loiter_classes: [person]
+loiter_zones: null
+loiter_seconds: 60
+loiter_min_observations: 2
+vehicle_classes: [car, truck, bus, motorcycle]
+repeated_min_count: 2
+repeated_min_separation_seconds: 300
+unusual_person_count: 5
+enabled:
+  night_activity: true
+  restricted_zone_entry: true
+  loitering: true
+  repeated_vehicle_observation: true
+  sensitive_area_person: true
+  unusual_activity: true

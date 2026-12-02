@@ -1,0 +1,11 @@
+.env
+__pycache__/
+*.pyc
+.venv/
+data/videos/*
+data/frames/*
+data/database/*
+!data/**/.gitkeep
+*.pt
+.pytest_cache/
+.ruff_cache/
