@@ -5,6 +5,12 @@ import os
 
 import streamlit as st
 
+try:  # python-dotenv is optional (Render injects env vars directly; local dev uses .env)
+    from dotenv import load_dotenv
+    load_dotenv()
+except ImportError:  # pragma: no cover
+    pass
+
 from dashboard import theme
 from dashboard.api_client import ApiClient, ApiError
 from dashboard.components import svg_icon
@@ -44,6 +50,16 @@ def _health_dot(color: str) -> str:
     return f'<span class="soc-dot" style="background:{color};"></span>'
 
 
+def _resolve_api_url() -> str:
+    raw = (os.getenv("API_URL") or "").strip().rstrip("/")
+    if not raw:
+        return "http://127.0.0.1:8000"
+    if "://" not in raw:
+        scheme = "http" if raw.startswith(("127.", "localhost")) else "https"
+        raw = f"{scheme}://{raw}"
+    return raw
+
+
 def run() -> None:
     st.set_page_config(
         page_title="Drone Security Analyst · Aerial Intelligence",
@@ -52,7 +68,7 @@ def run() -> None:
         initial_sidebar_state="expanded",
     )
     theme.inject()
-    api = ApiClient(os.getenv("API_URL", "http://127.0.0.1:8000"))
+    api = ApiClient(_resolve_api_url())
 
     if "nav_pending" in st.session_state:
         st.session_state["nav_radio"] = st.session_state.pop("nav_pending")
@@ -108,4 +124,8 @@ def run() -> None:
             )
         PAGES[page].render(api)
     except ApiError as exc:
-        st.error(f"Backend service unavailable. Start it with `uvicorn main:app --host 127.0.0.1 --port 8000`.\n\n{exc}")
+        st.error(
+            f"Backend service unavailable at `{api.http.base_url}`. "
+            f"Ensure the FastAPI service is running (locally: `uvicorn main:app --host 127.0.0.1 --port 8000`, "
+            f"or verify `API_URL` in Render environment settings).\n\n{exc}"
+        )

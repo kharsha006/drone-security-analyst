@@ -34,6 +34,7 @@ class Settings:
     # Secrets are read from the environment only; never hardcoded.
     llm_provider: str = os.getenv("LLM_PROVIDER", "none")
     llm_api_key: str = os.getenv("LLM_API_KEY", "")
+    cors_origins: str = os.getenv("CORS_ORIGINS", "")
 
 
 settings = Settings()

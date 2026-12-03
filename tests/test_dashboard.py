@@ -5,6 +5,7 @@ from unittest.mock import MagicMock, patch
 
 import pandas as pd
 
+from dashboard import dashboard as dashboard_shell
 from dashboard.pages import (
     alerts,
     assistant,
@@ -237,6 +238,16 @@ class DashboardPagesTests(unittest.TestCase):
         st_fx.session_state = {"fx_video_id": "VID1", "fx_frame_id": "F1", "fx_offset": 0}
         with patch.object(frame_explorer, "st", st_fx):
             frame_explorer.render(api)
+
+    def test_resolve_api_url_env_handling(self):
+        with patch.dict("os.environ", {}, clear=True):
+            self.assertEqual(dashboard_shell._resolve_api_url(), "http://127.0.0.1:8000")
+        with patch.dict("os.environ", {"API_URL": "   "}, clear=True):
+            self.assertEqual(dashboard_shell._resolve_api_url(), "http://127.0.0.1:8000")
+        with patch.dict("os.environ", {"API_URL": "https://drone-api.onrender.com/"}, clear=True):
+            self.assertEqual(dashboard_shell._resolve_api_url(), "https://drone-api.onrender.com")
+        with patch.dict("os.environ", {"API_URL": "drone-api.onrender.com"}, clear=True):
+            self.assertEqual(dashboard_shell._resolve_api_url(), "https://drone-api.onrender.com")
 
 
 if __name__ == "__main__":

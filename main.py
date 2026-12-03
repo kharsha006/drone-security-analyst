@@ -1,4 +1,11 @@
-"""Backend entry point:  uvicorn main:app --host 127.0.0.1 --port 8000"""
+"""Backend entry point:  uvicorn main:app --host 0.0.0.0 --port $PORT"""
+import os
+
 from backend.api.app import create_app
 
 app = create_app()
+
+if __name__ == "__main__":
+    import uvicorn
+
+    uvicorn.run("main:app", host="0.0.0.0", port=int(os.getenv("PORT", "8000")))

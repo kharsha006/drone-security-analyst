@@ -11,7 +11,7 @@ class ApiError(RuntimeError):
 
 
 class ApiClient:
-    def __init__(self, base_url: str, timeout: float = 60.0):
+    def __init__(self, base_url: str, timeout: float = 90.0):
         self.http = httpx.Client(base_url=base_url.rstrip("/"), timeout=timeout)
 
     def _check(self, r: httpx.Response) -> httpx.Response:

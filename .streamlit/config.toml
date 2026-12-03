@@ -1,3 +1,7 @@
+[server]
+headless = true
+address = "0.0.0.0"
+
 [theme]
 base = "dark"
 primaryColor = "#3978F6"

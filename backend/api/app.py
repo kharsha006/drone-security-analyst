@@ -10,6 +10,7 @@ from pathlib import Path
 from typing import Any
 
 from fastapi import BackgroundTasks, FastAPI, File, Form, HTTPException, Query, UploadFile
+from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
 
 from agent.context_manager import ConversationContext
@@ -67,6 +68,20 @@ def create_app(settings: Settings | None = None, detector=None, captioner=None, 
         db.dispose()  # graceful shutdown
 
     app = FastAPI(title="Drone Security Analyst API", version="1.0.0", lifespan=lifespan)
+    extra_origins = [o.strip().rstrip("/") for o in getattr(cfg, "cors_origins", "").split(",") if o.strip()]
+    allowed_origins = list(dict.fromkeys([
+        "http://localhost:8501",
+        "http://127.0.0.1:8501",
+        *extra_origins,
+    ]))
+    app.add_middleware(
+        CORSMiddleware,
+        allow_origins=allowed_origins,
+        allow_origin_regex=r"^https://[a-zA-Z0-9-]+\.onrender\.com$",
+        allow_credentials=False,
+        allow_methods=["*"],
+        allow_headers=["*"],
+    )
     app.state.repo = repo
 
     def run_pipeline(video_id: str, req: ProcessRequest, start: datetime) -> None:

@@ -162,6 +162,41 @@ class ApiTests(unittest.TestCase):
         va = self.client.get("/api/vehicles/analysis").json()
         self.assertIn("unique_tracked_vehicles", va)
 
+    def test_cors_and_missing_optional_llm_credentials(self):
+        from backend.api.app import create_app
+        from config import Settings
+
+        cfg = Settings(
+            video_dir=self.tmp / "v2",
+            frame_dir=self.tmp / "f2",
+            database_url=f"sqlite:///{self.tmp / 'db2' / 't2.db'}",
+            llm_provider="openai",
+            llm_api_key="",  # missing key must not crash app startup or chat
+            cors_origins="https://custom-ui.example.com/",
+        )
+        app2 = create_app(cfg, detector=self.det, captioner=FakeCaptioner())
+        try:
+            client2 = TestClient(app2)
+            health = client2.get("/api/health").json()
+            self.assertEqual(health["status"], "ok")
+            self.assertFalse(health["llm_configured"])
+
+            chat = client2.post("/api/agent/chat", json={"message": "Show alerts"}).json()
+            self.assertEqual(chat["mode"], "fallback")
+
+            for origin in (
+                "http://localhost:8501",
+                "https://drone-ui.onrender.com",
+                "https://custom-ui.example.com",
+            ):
+                r = client2.get("/api/health", headers={"Origin": origin})
+                self.assertEqual(r.headers.get("access-control-allow-origin"), origin)
+
+            disallowed = client2.get("/api/health", headers={"Origin": "https://evil.example.org"})
+            self.assertIsNone(disallowed.headers.get("access-control-allow-origin"))
+        finally:
+            app2.state.repo.db.dispose()
+
 
 if __name__ == "__main__":
     unittest.main()

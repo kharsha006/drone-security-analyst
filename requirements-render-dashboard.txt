@@ -1,0 +1,6 @@
+# Frontend-only dependencies for Render Web Service (Streamlit SOC Dashboard)
+# Communicates with FastAPI backend over HTTP via API_URL; no ML, OpenCV, or SQLAlchemy needed.
+streamlit>=1.33
+httpx>=0.27
+pandas>=2.1
+plotly>=5.20
